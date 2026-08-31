@@ -105,6 +105,9 @@ export default function App() {
   const [activeTag, setActiveTag] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const ARTICLES_PER_PAGE = 12;
+  const [showStandings, setShowStandings] = useState(false);
+  const [showStandingsUSAM, setShowStandingsUSAM] = useState(false);
+  const [showStandingsLFH, setShowStandingsLFH] = useState(false);
 
   const ENG_KEY = "nimediasport-engagement";
 
@@ -329,6 +332,81 @@ export default function App() {
         </div>
       )}
 
+      {/* Modal Classement NO */}
+      {showStandings && (
+        <div onClick={() => setShowStandings(false)} style={{ position: "fixed", inset: 0, zIndex: 200, background: "rgba(0,0,0,0.75)", display: "flex", alignItems: "center", justifyContent: "center", padding: 12 }}>
+          <div onClick={e => e.stopPropagation()} style={{ background: WHITE, borderRadius: 10, overflow: "hidden", width: "100%", maxWidth: 780, maxHeight: "90vh", display: "flex", flexDirection: "column" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 18px", borderBottom: `2px solid ${RED}`, flexShrink: 0 }}>
+              <div className="bebas" style={{ fontSize: 20, color: INK }}>🏆 Classement <span style={{ color: RED }}>Nîmes Olympique</span></div>
+              <button onClick={() => setShowStandings(false)} style={{ background: "none", border: "none", fontSize: 22, color: "#8A8375", cursor: "pointer", lineHeight: 1 }}>×</button>
+            </div>
+            <div style={{ overflowY: "auto", padding: "16px", flexShrink: 1 }}>
+              <iframe
+                id="sofa-standings-embed-158875-99074"
+                src="https://widgets.sofascore.com/en/embed/tournament/158875/season/99074/standings/National%201%2026%2F27%2C%20Group%20C?widgetTitle=National%201%2026%2F27%2C%20Group%20C&showCompetitionLogo=true"
+                style={{ height: "1003px", maxWidth: "768px", width: "100%", border: "none", display: "block" }}
+                frameBorder="0"
+                scrolling="no"
+                title="Classement National 1"
+              />
+              <div style={{ fontSize: 12, fontFamily: "Arial, sans-serif", textAlign: "left", marginTop: 8, color: "#8A8375" }}>
+                Classement fourni par <a target="_blank" rel="noopener noreferrer" href="https://www.sofascore.com" style={{ color: RED }}>Sofascore</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Classement LNH USAM */}
+      {showStandingsUSAM && (
+        <div onClick={() => setShowStandingsUSAM(false)} style={{ position: "fixed", inset: 0, zIndex: 200, background: "rgba(0,0,0,0.75)", display: "flex", alignItems: "center", justifyContent: "center", padding: 12 }}>
+          <div onClick={e => e.stopPropagation()} style={{ background: WHITE, borderRadius: 10, overflow: "hidden", width: "100%", maxWidth: 780, maxHeight: "90vh", display: "flex", flexDirection: "column" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 18px", borderBottom: `2px solid ${GREEN}`, flexShrink: 0 }}>
+              <div className="bebas" style={{ fontSize: 20, color: INK }}>🤾 Classement <span style={{ color: GREEN }}>LNH Starligue</span></div>
+              <button onClick={() => setShowStandingsUSAM(false)} style={{ background: "none", border: "none", fontSize: 22, color: "#8A8375", cursor: "pointer", lineHeight: 1 }}>×</button>
+            </div>
+            <div style={{ overflowY: "auto", padding: "16px", flexShrink: 1 }}>
+              <iframe
+                id="sofa-standings-embed-2583-98169"
+                src="https://widgets.sofascore.com/en/embed/tournament/2583/season/98169/standings/LNH%20Starligue?widgetTitle=LNH%20Starligue&showCompetitionLogo=true"
+                style={{ height: "963px", maxWidth: "768px", width: "100%", border: "none", display: "block" }}
+                frameBorder="0"
+                scrolling="no"
+                title="Classement LNH Starligue"
+              />
+              <div style={{ fontSize: 12, fontFamily: "Arial, sans-serif", textAlign: "left", marginTop: 8, color: "#8A8375" }}>
+                Classement fourni par <a target="_blank" rel="noopener noreferrer" href="https://www.sofascore.com/handball/tournament/france/lnh-starligue/159#id:98169" style={{ color: GREEN }}>Sofascore</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Classement LFH D2 */}
+      {showStandingsLFH && (
+        <div onClick={() => setShowStandingsLFH(false)} style={{ position: "fixed", inset: 0, zIndex: 200, background: "rgba(0,0,0,0.75)", display: "flex", alignItems: "center", justifyContent: "center", padding: 12 }}>
+          <div onClick={e => e.stopPropagation()} style={{ background: WHITE, borderRadius: 10, overflow: "hidden", width: "100%", maxWidth: 780, maxHeight: "90vh", display: "flex", flexDirection: "column" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 18px", borderBottom: "2px solid #1565C0", flexShrink: 0 }}>
+              <div className="bebas" style={{ fontSize: 20, color: INK }}>🤾 Classement <span style={{ color: "#1565C0" }}>LFH Division 2</span></div>
+              <button onClick={() => setShowStandingsLFH(false)} style={{ background: "none", border: "none", fontSize: 22, color: "#8A8375", cursor: "pointer", lineHeight: 1 }}>×</button>
+            </div>
+            <div style={{ overflowY: "auto", padding: "16px", flexShrink: 1 }}>
+              <iframe
+                id="sofa-standings-embed-41574-101724"
+                src="https://widgets.sofascore.com/en/embed/tournament/41574/season/101724/standings/LFH%20Division%202%2C%20Women%2026%2F27?widgetTitle=LFH%20Division%202%2C%20Women%2026%2F27&showCompetitionLogo=true"
+                style={{ height: "883px", maxWidth: "768px", width: "100%", border: "none", display: "block" }}
+                frameBorder="0"
+                scrolling="no"
+                title="Classement LFH Division 2"
+              />
+              <div style={{ fontSize: 12, fontFamily: "Arial, sans-serif", textAlign: "left", marginTop: 8, color: "#8A8375" }}>
+                Classement fourni par <a target="_blank" rel="noopener noreferrer" href="https://www.sofascore.com/handball/tournament/france/lnh-division-2-women/29261#id:101724" style={{ color: "#1565C0" }}>Sofascore</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Modal Login Admin */}
       {showLogin && (
         <div onClick={() => { setShowLogin(false); setLoginError(false); setLoginInput(""); }} style={{ position: "fixed", inset: 0, zIndex: 200, background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
@@ -372,10 +450,24 @@ export default function App() {
         ) : (
           <>
             {/* Titre de section */}
-            <div className="last-news-title" style={{ padding: "18px 16px 10px", borderBottom: `2px solid ${RED}`, marginBottom: 2 }}>
+            <div className="last-news-title" style={{ padding: "18px 16px 10px", borderBottom: `2px solid ${RED}`, marginBottom: 2, display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
               <h1 className="bebas" style={{ fontSize: 28, margin: 0, letterSpacing: 1, color: INK }}>
                 Last <span style={{ color: RED }}>News</span>
               </h1>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <button onClick={() => setShowStandings(true)} className="oswald"
+                  style={{ display: "inline-flex", alignItems: "center", gap: 6, background: RED, color: WHITE, fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, padding: "6px 12px", borderRadius: 3, border: "none", cursor: "pointer", whiteSpace: "nowrap" }}>
+                  ⚽ CLASSEMENT N1
+                </button>
+                <button onClick={() => setShowStandingsUSAM(true)} className="oswald"
+                  style={{ display: "inline-flex", alignItems: "center", gap: 6, background: GREEN, color: WHITE, fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, padding: "6px 12px", borderRadius: 3, border: "none", cursor: "pointer", whiteSpace: "nowrap" }}>
+                  🤾 CLASSEMENT LNH D1
+                </button>
+                <button onClick={() => setShowStandingsLFH(true)} className="oswald"
+                  style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "#1565C0", color: WHITE, fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, padding: "6px 12px", borderRadius: 3, border: "none", cursor: "pointer", whiteSpace: "nowrap" }}>
+                  🤾 CLASSEMENT LFH D2
+                </button>
+              </div>
             </div>
 
             {/* Layout : grille + sidebar */}
@@ -1254,18 +1346,35 @@ function CrocoProno({ isAdmin }) {
     showToast('Score enregistré et points calculés !');
   };
 
-  // Calcul du leaderboard
+  // Calcul du leaderboard avec 0.5 pt par match manqué
   const leaderboard = (() => {
+    const finishedMatches = matches.filter(m => m.status === 'finished');
     const scores = {};
+
+    // Collecter tous les joueurs inscrits (ceux qui ont au moins un prono)
     Object.values(pronos).forEach(p => {
-      const match = matches.find(m => m.id === p.matchId);
-      if (!match || match.status !== 'finished') return;
-      if (!scores[p.pseudo]) scores[p.pseudo] = { pseudo: p.pseudo, points: 0, played: 0, exact: 0, correct: 0 };
-      scores[p.pseudo].played++;
-      scores[p.pseudo].points += p.points || 0;
-      if (p.points === 3) scores[p.pseudo].exact++;
-      if (p.points === 1) scores[p.pseudo].correct++;
+      if (!scores[p.pseudo]) scores[p.pseudo] = { pseudo: p.pseudo, points: 0, played: 0, exact: 0, correct: 0, missed: 0 };
     });
+
+    // Pour chaque match terminé, calculer les points de chaque joueur
+    finishedMatches.forEach(match => {
+      const exactPts  = match.club === 'USAM' ? 5 : 3;
+      const resultPts = match.club === 'USAM' ? 2 : 1;
+      Object.keys(scores).forEach(pseudo => {
+        const pronoEntry = Object.values(pronos).find(p => p.matchId === match.id && p.pseudo === pseudo);
+        if (pronoEntry) {
+          scores[pseudo].played++;
+          scores[pseudo].points += pronoEntry.points || 0;
+          if (pronoEntry.points === exactPts) scores[pseudo].exact++;
+          else if (pronoEntry.points >= resultPts) scores[pseudo].correct++;
+        } else {
+          // Match manqué → 0.5 pt de consolation
+          scores[pseudo].missed++;
+          scores[pseudo].points += 0.5;
+        }
+      });
+    });
+
     return Object.values(scores).sort((a, b) => b.points - a.points || b.exact - a.exact);
   })();
 
@@ -1355,7 +1464,8 @@ function CrocoProno({ isAdmin }) {
           )}
           <div className="mono" style={{ fontSize: 11, color: "#8A8375", marginTop: 16, textAlign: "center", lineHeight: 1.8 }}>
             🎯 Score exact NO = 3pts &nbsp;|&nbsp; ✓ Bon résultat NO = 1pt<br/>
-            🎯 Score exact USAM = 5pts &nbsp;|&nbsp; ✓ Bon résultat USAM = 2pts
+            🎯 Score exact USAM = 5pts &nbsp;|&nbsp; ✓ Bon résultat USAM = 2pts<br/>
+            ⚖️ Match non pronostiqué = 0.5pt (rattrapage nouveaux participants)
           </div>
         </div>
       )}
@@ -1419,7 +1529,10 @@ function MatchCard({ match, myProno, closed, currentUser, onSave }) {
           <span className="oswald" style={{ fontSize: 11, background: clubColor, color: WHITE, borderRadius: 3, padding: "2px 8px", marginRight: 8 }}>{match.club}</span>
           <span className="mono" style={{ fontSize: 11, color: "#8A8375" }}>{match.competition}</span>
           <div className="oswald" style={{ fontSize: 16, fontWeight: 700, marginTop: 4 }}>
-            {match.isHome ? '🏠' : '✈️'} {match.club === 'NO' ? 'Nîmes Olympique' : 'USAM Nîmes'} vs {match.adversaire}
+            {match.isHome
+              ? `🏠 ${match.club === 'NO' ? 'Nîmes Olympique' : 'USAM Nîmes'} vs ${match.adversaire}`
+              : `✈️ ${match.adversaire} vs ${match.club === 'NO' ? 'Nîmes Olympique' : 'USAM Nîmes'}`
+            }
           </div>
           <div className="mono" style={{ fontSize: 11, color: "#8A8375", marginTop: 2 }}>
             {new Date(match.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
@@ -1449,7 +1562,14 @@ function MatchCard({ match, myProno, closed, currentUser, onSave }) {
                 )}
               </>
             ) : (
-              <div className="mono" style={{ fontSize: 12, color: "#8A8375", fontStyle: "italic" }}>Pas de pronostic</div>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <div className="mono" style={{ fontSize: 12, color: "#8A8375", fontStyle: "italic" }}>Pas de pronostic</div>
+                {match.status === 'finished' && (
+                  <div className="oswald" style={{ fontSize: 12, background: "#F0EBE3", color: "#8A8375", padding: "2px 8px", borderRadius: 20, fontWeight: 700 }}>
+                    +0.5 pt
+                  </div>
+                )}
+              </div>
             )}
             <div className="oswald" style={{ fontSize: 11, color: RED }}>🔒 Fermé</div>
           </div>
@@ -1550,7 +1670,12 @@ function AdminCroco({ matches, pronos, onAddMatch, onSetScore, onDeleteMatch, on
               <div style={{ flex: 1, minWidth: 180 }}>
                 <span className="oswald" style={{ fontSize: 11, background: m.club === 'NO' ? RED : GREEN, color: WHITE, borderRadius: 3, padding: "2px 6px", marginRight: 6 }}>{m.club}</span>
                 <span style={{ marginRight: 6 }}>{m.isHome ? '🏠' : '✈️'}</span>
-                <span className="oswald" style={{ fontSize: 13, fontWeight: 600 }}>vs {m.adversaire}</span>
+                <span className="oswald" style={{ fontSize: 13, fontWeight: 600 }}>
+                  {m.isHome
+                    ? `${m.club === 'NO' ? 'Nîmes Olympique' : 'USAM Nîmes'} vs ${m.adversaire}`
+                    : `${m.adversaire} vs ${m.club === 'NO' ? 'Nîmes Olympique' : 'USAM Nîmes'}`
+                  }
+                </span>
                 <span className="mono" style={{ fontSize: 10, color: "#8A8375", marginLeft: 8 }}>{new Date(m.date).toLocaleDateString('fr-FR')}</span>
               </div>
               {m.status === 'finished' ? (
