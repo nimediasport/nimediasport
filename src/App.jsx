@@ -176,7 +176,9 @@ export default function App() {
 
   const publish = async (article) => {
     setSaving(true);
-    const withMeta = { ...article, id: `art_${Date.now()}`, date: new Date().toISOString() };
+    const date = article.pubDate ? new Date(article.pubDate).toISOString() : new Date().toISOString();
+    const withMeta = { ...article, id: `art_${Date.now()}`, date };
+    delete withMeta.pubDate;
     const next = [withMeta, ...articles];
     await persist(next);
     setSaving(false);
@@ -991,6 +993,7 @@ function EmptyState({ onGoRedaction }) {
 }
 
 function Redaction({ onPublish, saving, articles, onDelete, pending, onApprove, onReject, onEdit }) {
+  const today = new Date().toISOString().slice(0, 10);
   const [image, setImage] = useState("");
   const [imageLoading, setImageLoading] = useState(false);
   const [title, setTitle] = useState("");
@@ -998,6 +1001,7 @@ function Redaction({ onPublish, saving, articles, onDelete, pending, onApprove, 
   const [content, setContent] = useState("");
   const [author, setAuthor] = useState("");
   const [hashtag, setHashtag] = useState(DEFAULT_HASHTAG);
+  const [pubDate, setPubDate] = useState(today);
   const [error, setError] = useState("");
 
   const [brief, setBrief] = useState("");
@@ -1067,9 +1071,10 @@ Réponds UNIQUEMENT avec un objet JSON valide, sans balises markdown, sans texte
       content: content.trim(),
       author: author.trim(),
       hashtag: tag,
+      pubDate: pubDate,
     });
     setImage(""); setTitle(""); setExcerpt(""); setContent(""); setAuthor("");
-    setHashtag(DEFAULT_HASHTAG);
+    setHashtag(DEFAULT_HASHTAG); setPubDate(today);
     setBrief(""); setAiFilled(false);
   };
 
@@ -1166,6 +1171,15 @@ Réponds UNIQUEMENT avec un objet JSON valide, sans balises markdown, sans texte
         <div>
           <label style={labelStyle}>Auteur (optionnel)</label>
           <input style={inputStyle} value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Rédaction" />
+        </div>
+        <div>
+          <label style={labelStyle}>Date de publication</label>
+          <input type="date" style={inputStyle} value={pubDate} onChange={(e) => setPubDate(e.target.value)} max={today} />
+          {pubDate !== today && (
+            <div className="mono" style={{ fontSize: 11, color: RED, marginTop: 5 }}>
+              ⏪ Publication rétroactive — l'article apparaîtra à la date du {new Date(pubDate).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
+            </div>
+          )}
         </div>
         {error && <div className="oswald" style={{ color: RED, fontSize: 13 }}>{error}</div>}
         <button onClick={submit} disabled={saving} className="oswald" style={{ alignSelf: "flex-start", display: "flex", alignItems: "center", gap: 8, background: RED, color: WHITE, border: "none", padding: "11px 24px", borderRadius: 3, fontSize: 14, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, opacity: saving ? 0.6 : 1, cursor: saving ? "not-allowed" : "pointer" }}>
