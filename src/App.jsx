@@ -117,7 +117,42 @@ export default function App() {
       try {
         const res = await storage.get(STORAGE_KEY);
         const list = res ? JSON.parse(res.value) : [];
-        setArticles(Array.isArray(list) ? list : []);
+        const manualArticles = Array.isArray(list) ? list : [];
+
+        // Charger aussi les posts Instagram depuis Supabase
+        let instaArticles = [];
+        try {
+          const supaUrl = import.meta.env.VITE_SUPABASE_URL || "https://uiybgzxmlntxkxcqyzgh.supabase.co";
+          const supaKey = import.meta.env.VITE_SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpeWJnenhtbG50eGt4Y3F5emdoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMwMDE5MDgsImV4cCI6MjA5ODU3NzkwOH0.53lAuY4MPNMhoRhT2BBDTXNIydTflh-ZOLMVkVVIXUE";
+          const igRes = await fetch(
+            `${supaUrl}/rest/v1/instagram_posts?select=*&order=created_at.desc`,
+            { headers: { apikey: supaKey, Authorization: `Bearer ${supaKey}` } }
+          );
+          if (igRes.ok) {
+            const igData = await igRes.json();
+            instaArticles = igData.map(p => {
+              const hashtagMatch = (p.caption || "").match(/#[\wÀ-ÿ]+/u);
+              const hashtag = hashtagMatch ? hashtagMatch[0] : "#NîmediaSport";
+              return {
+                id: `insta_${p.id}`,
+                image: p.image_url || "",
+                title: "",
+                excerpt: p.caption || "",
+                content: p.caption || "",
+                author: "Instagram",
+                hashtag,
+                date: p.created_at,
+                source: "instagram"
+              };
+            });
+          }
+        } catch {}
+
+        // Fusionner et trier par date décroissante
+        const all = [...manualArticles, ...instaArticles].sort(
+          (a, b) => new Date(b.date) - new Date(a.date)
+        );
+        setArticles(all);
       } catch {
         setArticles([]);
       }
