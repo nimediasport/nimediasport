@@ -1021,15 +1021,6 @@ function PostModal({ article, onClose, eng, liked, onLike, onComment, isAdmin, o
             {formatDate(article.date)} — {article.author || "Rédaction"}
           </div>
 
-          {/* Lien source */}
-          {article.source_url && (
-            <a href={article.source_url} target="_blank" rel="noopener noreferrer"
-              className="oswald"
-              style={{ display: "inline-block", marginBottom: 14, fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, color: WHITE, background: INK, padding: "6px 12px", borderRadius: 3, textDecoration: "none" }}>
-              → Lire l'article original {article.source ? `(${article.source})` : ""}
-            </a>
-          )}
-
           {/* Commentaires */}
           {comments.length > 0 && (
             <div style={{ borderTop: "1px solid #EAD9DB", paddingTop: 10, marginBottom: 10 }}>
