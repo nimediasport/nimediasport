@@ -1010,10 +1010,10 @@ function PostModal({ article, onClose, eng, liked, onLike, onComment, isAdmin, o
           {/* Contenu texte */}
           <div style={{ padding: "6px 14px 16px" }}>
             {article.title && (
-              <div className="oswald" style={{ fontSize: 17, fontWeight: 700, color: INK, marginBottom: 6, lineHeight: 1.25 }}>{article.title}</div>
+              <div className="bitter" style={{ fontSize: 19, fontWeight: 900, color: INK, marginBottom: 10, lineHeight: 1.25 }}>{article.title}</div>
             )}
-          <p style={{ fontSize: 14, lineHeight: 1.6, margin: "0 0 8px", color: INK }}
-            dangerouslySetInnerHTML={{ __html: parseLinks(article.content || article.excerpt) }} />
+          <div style={{ fontSize: 14, lineHeight: 1.7, color: INK, fontFamily: "'Inter', sans-serif" }}
+            dangerouslySetInnerHTML={{ __html: parseLinks((article.content || article.excerpt).replace(/<h1[^>]*>.*?<\/h1>/is, '')) }} />
           <div style={{ marginBottom: 8 }}>
             <span className="oswald" style={{ color: RED, fontWeight: 600, fontSize: 13 }}>{hashtag}</span>
           </div>
