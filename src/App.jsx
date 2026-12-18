@@ -167,44 +167,11 @@ export default function App() {
     ensureFonts();
     (async () => {
       try {
-        const res = await storage.get(STORAGE_KEY);
-        const list = res ? JSON.parse(res.value) : [];
-        const manualArticles = Array.isArray(list) ? list : [];
-
-        // Charger aussi les posts Instagram depuis Supabase
-        let instaArticles = [];
-        try {
-          const supaUrl = import.meta.env.VITE_SUPABASE_URL || "https://uiybgzxmlntxkxcqyzgh.supabase.co";
-          const supaKey = import.meta.env.VITE_SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpeWJnenhtbG50eGt4Y3F5emdoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMwMDE5MDgsImV4cCI6MjA5ODU3NzkwOH0.53lAuY4MPNMhoRhT2BBDTXNIydTflh-ZOLMVkVVIXUE";
-          const igRes = await fetch(
-            `${supaUrl}/rest/v1/instagram_posts?select=*&order=created_at.desc`,
-            { headers: { apikey: supaKey, Authorization: `Bearer ${supaKey}` } }
-          );
-          if (igRes.ok) {
-            const igData = await igRes.json();
-            instaArticles = igData.map(p => {
-              const hashtagMatch = (p.caption || "").match(/#[\wÀ-ÿ]+/u);
-              const hashtag = hashtagMatch ? hashtagMatch[0] : "#NîmediaSport";
-              return {
-                id: `insta_${p.id}`,
-                image: p.image_url || "",
-                title: "",
-                excerpt: p.caption || "",
-                content: p.caption || "",
-                author: "Instagram",
-                hashtag,
-                date: p.created_at,
-                source: "instagram"
-              };
-            });
-          }
-        } catch {}
-
         // Charger les articles du pipeline RSS depuis Supabase
         let rssArticles = [];
         try {
           const supaUrl = import.meta.env.VITE_SUPABASE_URL || "https://uiybgzxmlntxkxcqyzgh.supabase.co";
-          const supaKey = import.meta.env.VITE_SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpeWJnenhtbG50eGt4Y3F5emdoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMwMDE5MDgsImV4cCI6MjA5ODU3NzkwOH0.53lAuY4MPNMhoRhT2BBDTXNIydTflh-ZOLMVkVVIXUE";
+          const supaKey = import.meta.env.VITE_SUPABASE_ANON_KEY || "";
           const rssRes = await fetch(
             `${supaUrl}/rest/v1/articles?select=id,title,excerpt,content,author,category,club,cover_url,source_name,source_url,published_at,created_at&status=eq.published&order=created_at.desc&limit=200`,
             { headers: { apikey: supaKey, Authorization: `Bearer ${supaKey}` } }
@@ -225,8 +192,8 @@ export default function App() {
           }
         } catch {}
 
-        // Fusionner et trier par date décroissante
-        const all = [...manualArticles, ...instaArticles, ...rssArticles].sort(
+        // Vue publique : uniquement les articles RSS Supabase
+        const all = [...rssArticles].sort(
           (a, b) => new Date(b.date) - new Date(a.date)
         );
         setArticles(all);
@@ -1241,6 +1208,9 @@ function EmptyState({ onGoRedaction }) {
   );
 }
 
+const SB_URL = "https://uiybgzxmlntxkxcqyzgh.supabase.co";
+const SB_KEY = import.meta.env.VITE_SB_SERVICE_KEY || "";
+
 function Redaction({ onPublish, saving, articles, onDelete, pending, onApprove, onReject, onEdit }) {
   const today = new Date().toISOString().slice(0, 10);
   const [image, setImage] = useState("");
@@ -1252,6 +1222,54 @@ function Redaction({ onPublish, saving, articles, onDelete, pending, onApprove, 
   const [hashtag, setHashtag] = useState(DEFAULT_HASHTAG);
   const [pubDate, setPubDate] = useState(today);
   const [error, setError] = useState("");
+
+  // Drafts RSS depuis Supabase
+  const [drafts, setDrafts] = useState([]);
+  const [draftsLoading, setDraftsLoading] = useState(false);
+  const [draftsError, setDraftsError] = useState("");
+  const [previewDraft, setPreviewDraft] = useState(null);
+
+  const fetchDrafts = async () => {
+    setDraftsLoading(true);
+    setDraftsError("");
+    try {
+      const res = await fetch(
+        `${SB_URL}/rest/v1/articles?status=eq.draft&order=created_at.desc&limit=50`,
+        { headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` } }
+      );
+      const data = await res.json();
+      setDrafts(Array.isArray(data) ? data : []);
+    } catch (e) {
+      setDraftsError("Impossible de charger les brouillons.");
+    }
+    setDraftsLoading(false);
+  };
+
+  useEffect(() => { fetchDrafts(); }, []);
+
+  const publishDraft = async (id) => {
+    try {
+      await fetch(`${SB_URL}/rest/v1/articles?id=eq.${id}`, {
+        method: "PATCH",
+        headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, "Content-Type": "application/json", "Prefer": "return=minimal" },
+        body: JSON.stringify({ status: "published", published_at: new Date().toISOString() })
+      });
+      setDrafts(d => d.filter(a => a.id !== id));
+      setPreviewDraft(null);
+    } catch (e) { alert("Erreur lors de la publication."); }
+  };
+
+  const deleteDraft = async (id) => {
+    if (!confirm("Supprimer définitivement cet article ?")) return;
+    try {
+      await fetch(`${SB_URL}/rest/v1/articles?id=eq.${id}`, {
+        method: "DELETE",
+        headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` }
+      });
+      setDrafts(d => d.filter(a => a.id !== id));
+      setPreviewDraft(null);
+    } catch (e) { alert("Erreur lors de la suppression."); }
+  };
 
   const [brief, setBrief] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
@@ -1435,6 +1453,78 @@ Réponds UNIQUEMENT avec un objet JSON valide, sans balises markdown, sans texte
           {saving ? <Loader2 size={15} style={{ animation: "spin 1s linear infinite" }} /> : <PenSquare size={15} />}
           {saving ? "Publication…" : "Publier l'article"}
         </button>
+      </div>
+
+      {/* ── Validation RSS (brouillons Supabase) ── */}
+      <div style={{ marginBottom: 30, borderTop: "1px solid #E7E3D8", paddingTop: 20 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
+          <h2 className="oswald" style={{ fontSize: 15, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, margin: 0, color: "#1565C0" }}>
+            📥 Articles RSS à valider {drafts.length > 0 && `(${drafts.length})`}
+          </h2>
+          <button onClick={fetchDrafts} className="oswald" style={{ background: "none", border: "1px solid #D8D2C2", borderRadius: 3, padding: "5px 10px", fontSize: 11, fontWeight: 700, textTransform: "uppercase", cursor: "pointer", color: "#6B6456" }}>
+            ↻ Rafraîchir
+          </button>
+        </div>
+        {draftsLoading && <div style={{ fontSize: 13, color: "#8A8375" }}>Chargement…</div>}
+        {draftsError && <div style={{ fontSize: 13, color: RED }}>{draftsError}</div>}
+        {!draftsLoading && drafts.length === 0 && <div style={{ fontSize: 13, color: "#8A8375" }}>Aucun article en attente de validation.</div>}
+
+        {/* Modal prévisualisation */}
+        {previewDraft && (
+          <div onClick={() => setPreviewDraft(null)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 100, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+            <div onClick={e => e.stopPropagation()} style={{ background: WHITE, borderRadius: 8, width: "100%", maxWidth: 680, maxHeight: "90vh", display: "flex", flexDirection: "column", overflow: "hidden" }}>
+              <div style={{ padding: "16px 20px 12px", borderBottom: "1px solid #E7E3D8", display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 }}>
+                <div>
+                  <span style={{ display: "inline-block", background: "#1565C0", color: WHITE, fontSize: 10, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", padding: "2px 7px", borderRadius: 2, marginBottom: 6, fontFamily: "'IBM Plex Mono', monospace" }}>
+                    {previewDraft.category || "draft"} · {previewDraft.source_name || "RSS"}
+                  </span>
+                  <div className="bitter" style={{ fontSize: 18, fontWeight: 900, lineHeight: 1.2, color: INK }}>{previewDraft.title}</div>
+                  <div style={{ fontSize: 12, color: "#8A8375", marginTop: 4, fontFamily: "'Inter',sans-serif" }}>{previewDraft.excerpt}</div>
+                  {previewDraft.source_url && (
+                    <a href={previewDraft.source_url} target="_blank" rel="noopener" style={{ fontSize: 11, color: "#1565C0", fontFamily: "'IBM Plex Mono',monospace" }}>
+                      → Source originale
+                    </a>
+                  )}
+                </div>
+                <button onClick={() => setPreviewDraft(null)} style={{ background: "none", border: "none", fontSize: 20, cursor: "pointer", color: "#8A8375", flexShrink: 0 }}>✕</button>
+              </div>
+              <div style={{ padding: "16px 20px", overflowY: "auto", flex: 1, fontSize: 14, lineHeight: 1.7, color: INK, fontFamily: "'Inter',sans-serif" }}
+                dangerouslySetInnerHTML={{ __html: previewDraft.content }} />
+              <div style={{ padding: "12px 20px", borderTop: "1px solid #E7E3D8", display: "flex", gap: 10 }}>
+                <button onClick={() => publishDraft(previewDraft.id)} className="oswald" style={{ flex: 1, background: GREEN, color: WHITE, border: "none", borderRadius: 4, padding: "11px", fontSize: 13, fontWeight: 700, textTransform: "uppercase", cursor: "pointer" }}>
+                  ✓ Publier
+                </button>
+                <button onClick={() => deleteDraft(previewDraft.id)} className="oswald" style={{ background: "none", border: `1px solid ${RED}`, color: RED, borderRadius: 4, padding: "11px 16px", fontSize: 13, fontWeight: 700, textTransform: "uppercase", cursor: "pointer" }}>
+                  ✗ Supprimer
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          {drafts.map(d => (
+            <div key={d.id} style={{ background: "#F0F5FF", border: "1px solid #C5D8F8", borderLeft: "3px solid #1565C0", borderRadius: 5, padding: "12px 14px", display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 }}>
+              <div style={{ minWidth: 0, flex: 1, cursor: "pointer" }} onClick={() => setPreviewDraft(d)}>
+                <div style={{ display: "flex", gap: 6, marginBottom: 4, flexWrap: "wrap" }}>
+                  <span style={{ background: "#1565C0", color: WHITE, fontSize: 9, fontWeight: 700, letterSpacing: 0.8, textTransform: "uppercase", padding: "2px 6px", borderRadius: 2, fontFamily: "'IBM Plex Mono',monospace" }}>{d.category || "sport"}</span>
+                  <span style={{ background: "#E8F0FE", color: "#1565C0", fontSize: 9, fontWeight: 700, letterSpacing: 0.8, textTransform: "uppercase", padding: "2px 6px", borderRadius: 2, fontFamily: "'IBM Plex Mono',monospace" }}>{d.source_name || "RSS"}</span>
+                </div>
+                <div className="bitter" style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.3, color: INK, marginBottom: 3 }}>{d.title}</div>
+                <div style={{ fontSize: 12, color: "#6B6456", lineHeight: 1.4, fontFamily: "'Inter',sans-serif", overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>{d.excerpt}</div>
+                <div style={{ fontSize: 10, color: "#8A8375", marginTop: 4, fontFamily: "'IBM Plex Mono',monospace" }}>{new Date(d.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</div>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 6, flexShrink: 0 }}>
+                <button onClick={() => publishDraft(d.id)} className="oswald" style={{ background: GREEN, color: WHITE, border: "none", borderRadius: 3, padding: "7px 12px", fontSize: 11, fontWeight: 700, textTransform: "uppercase", cursor: "pointer", whiteSpace: "nowrap" }}>
+                  ✓ Publier
+                </button>
+                <button onClick={() => deleteDraft(d.id)} className="oswald" style={{ background: "none", border: `1px solid ${RED}`, color: RED, borderRadius: 3, padding: "7px 12px", fontSize: 11, fontWeight: 700, textTransform: "uppercase", cursor: "pointer" }}>
+                  ✗ Suppr.
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* Section En attente */}
