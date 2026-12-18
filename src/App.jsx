@@ -1236,15 +1236,25 @@ function Redaction({ onPublish, saving, articles, onDelete, pending, onApprove, 
   const fetchDrafts = async () => {
     setDraftsLoading(true);
     setDraftsError("");
+    if (!SB_KEY) {
+      setDraftsError("Clé service manquante (VITE_SB_SERVICE_KEY non définie).");
+      setDraftsLoading(false);
+      return;
+    }
     try {
       const res = await fetch(
         `${SB_URL}/rest/v1/articles?status=eq.draft&order=created_at.desc&limit=50`,
         { headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` } }
       );
       const data = await res.json();
-      setDrafts(Array.isArray(data) ? data : []);
+      if (!res.ok) {
+        setDraftsError(`Erreur Supabase ${res.status} : ${data?.message || JSON.stringify(data)}`);
+        setDrafts([]);
+      } else {
+        setDrafts(Array.isArray(data) ? data : []);
+      }
     } catch (e) {
-      setDraftsError("Impossible de charger les brouillons.");
+      setDraftsError("Impossible de charger les brouillons : " + e.message);
     }
     setDraftsLoading(false);
   };
