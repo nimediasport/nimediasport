@@ -982,8 +982,23 @@ function PostModal({ article, onClose, eng, liked, onLike, onComment, isAdmin, o
             )}
           </div>
 
+          {/* Contenu texte */}
+          <div style={{ padding: "14px 14px 6px" }}>
+            {article.title && (
+              <div className="bitter" style={{ fontSize: 19, fontWeight: 900, color: INK, marginBottom: 10, lineHeight: 1.25 }}>{article.title}</div>
+            )}
+          <div style={{ fontSize: 14, lineHeight: 1.7, color: INK, fontFamily: "'Inter', sans-serif" }}
+            dangerouslySetInnerHTML={{ __html: (article.content || article.excerpt).replace(/<h1[^>]*>.*?<\/h1>/is, '') }} />
+          <div style={{ marginBottom: 6, marginTop: 10 }}>
+            <span className="oswald" style={{ color: RED, fontWeight: 600, fontSize: 13 }}>{hashtag}</span>
+          </div>
+          <div className="mono" style={{ fontSize: 10, color: "#A09080", marginBottom: 6 }}>
+            {formatDate(article.date)} — {article.author || "Rédaction"}
+          </div>
+          </div>
+
           {/* Actions */}
-          <div style={{ display: "flex", alignItems: "center", gap: 4, padding: "10px 14px 4px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 4, padding: "8px 14px 10px", borderTop: "1px solid #EAD9DB" }}>
             <button onClick={handleLike} style={{ background: "none", border: "none", display: "flex", alignItems: "center", gap: 5, cursor: "pointer", padding: "4px 8px 4px 0", color: isLiked ? RED : INK }}>
               <Heart size={24} fill={isLiked ? RED : "none"} color={isLiked ? RED : INK} />
               {likes > 0 && <span className="oswald" style={{ fontSize: 13, fontWeight: 600 }}>{likes}</span>}
@@ -1005,20 +1020,6 @@ function PostModal({ article, onClose, eng, liked, onLike, onComment, isAdmin, o
                 <Bookmark size={20} color={INK} />
               )}
             </div>
-          </div>
-
-          {/* Contenu texte */}
-          <div style={{ padding: "6px 14px 16px" }}>
-            {article.title && (
-              <div className="bitter" style={{ fontSize: 19, fontWeight: 900, color: INK, marginBottom: 10, lineHeight: 1.25 }}>{article.title}</div>
-            )}
-          <div style={{ fontSize: 14, lineHeight: 1.7, color: INK, fontFamily: "'Inter', sans-serif" }}
-            dangerouslySetInnerHTML={{ __html: (article.content || article.excerpt).replace(/<h1[^>]*>.*?<\/h1>/is, '') }} />
-          <div style={{ marginBottom: 8 }}>
-            <span className="oswald" style={{ color: RED, fontWeight: 600, fontSize: 13 }}>{hashtag}</span>
-          </div>
-          <div className="mono" style={{ fontSize: 10, color: "#A09080", marginBottom: 10 }}>
-            {formatDate(article.date)} — {article.author || "Rédaction"}
           </div>
 
           {/* Commentaires */}
