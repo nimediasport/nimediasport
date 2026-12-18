@@ -967,7 +967,7 @@ function PostModal({ article, onClose, eng, liked, onLike, onComment, isAdmin, o
           <button onClick={onClose} style={{ background: "none", border: "none", color: "#8A8375", fontSize: 24, lineHeight: 1, padding: "0 4px", cursor: "pointer" }}>×</button>
         </div>
 
-        {/* Tout le contenu défile ensemble : image + actions + texte */}
+        {/* Tout le contenu défile ensemble : image + texte + actions */}
         <div style={{ overflowY: "auto", flexShrink: 1 }}>
 
           {/* Image */}
