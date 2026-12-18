@@ -188,6 +188,7 @@ export default function App() {
               hashtag: articleToHashtag(a),
               date: a.published_at || a.created_at,
               source: a.source_name,
+              source_url: a.source_url || "",
             }));
           }
         } catch {}
@@ -712,8 +713,9 @@ function ArticleHero({ article, onOpen }) {
   const [failed, setFailed] = useState(false);
   const hashtag = article.hashtag || DEFAULT_HASHTAG;
   const hasImg = article.image && !failed;
+  const handleClick = () => article.source_url ? window.open(article.source_url, "_blank", "noopener") : onOpen();
   return (
-    <div onClick={onOpen} className="card" style={{ position: "relative", cursor: "pointer", borderRadius: 6, overflow: "hidden", aspectRatio: "16/10", background: "#1a1a1a" }}>
+    <div onClick={handleClick} className="card" style={{ position: "relative", cursor: "pointer", borderRadius: 6, overflow: "hidden", aspectRatio: "16/10", background: "#1a1a1a" }}>
       {hasImg ? (
         <img src={article.image} alt="" onError={() => setFailed(true)}
           style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
@@ -747,8 +749,9 @@ function ArticleSide({ article, onOpen }) {
   const [failed, setFailed] = useState(false);
   const hashtag = article.hashtag || DEFAULT_HASHTAG;
   const hasImg = article.image && !failed;
+  const handleClick = () => article.source_url ? window.open(article.source_url, "_blank", "noopener") : onOpen();
   return (
-    <div onClick={onOpen} className="card" style={{ position: "relative", cursor: "pointer", borderRadius: 6, overflow: "hidden", flex: 1, minHeight: 90, background: "#1a1a1a" }}>
+    <div onClick={handleClick} className="card" style={{ position: "relative", cursor: "pointer", borderRadius: 6, overflow: "hidden", flex: 1, minHeight: 90, background: "#1a1a1a" }}>
       {hasImg ? (
         <img src={article.image} alt="" onError={() => setFailed(true)}
           style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", position: "absolute", inset: 0 }} />
@@ -774,8 +777,9 @@ function ArticleCard({ article, onOpen }) {
   const [failed, setFailed] = useState(false);
   const hashtag = article.hashtag || DEFAULT_HASHTAG;
   const hasImg = article.image && !failed;
+  const handleClick = () => article.source_url ? window.open(article.source_url, "_blank", "noopener") : onOpen();
   return (
-    <div onClick={onOpen} className="card" style={{ background: WHITE, borderRadius: 6, overflow: "hidden", cursor: "pointer", boxShadow: "0 1px 4px rgba(0,0,0,0.07)" }}>
+    <div onClick={handleClick} className="card" style={{ background: WHITE, borderRadius: 6, overflow: "hidden", cursor: "pointer", boxShadow: "0 1px 4px rgba(0,0,0,0.07)" }}>
       {/* Image */}
       <div style={{ aspectRatio: "16/9", overflow: "hidden", position: "relative", background: "#1a1a1a" }}>
         {hasImg ? (
