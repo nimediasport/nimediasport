@@ -40,6 +40,30 @@ const PRONOS_KEY   = "crocoprono-pronostics";
 
 const DEFAULT_HASHTAG = "#SportNimois";
 
+// Mapping club/catégorie pipeline → hashtag affiché
+function articleToHashtag(a) {
+  const clubMap = {
+    "nimes-olympique": "#NîmesOlympique",
+    "nîmes-olympique": "#NîmesOlympique",
+    "usam": "#USAM",
+    "rcn": "#RCN",
+    "cavigal": "#Cavigal",
+  };
+  const catMap = {
+    "football": "#Football",
+    "handball": "#Handball",
+    "rugby": "#Rugby",
+    "basket": "#Basket",
+    "triathlon": "#Triathlon",
+    "tennis": "#Tennis",
+    "multisports": "#SportNimois",
+  };
+  if (a.club && clubMap[a.club.toLowerCase()]) return clubMap[a.club.toLowerCase()];
+  if (a.category && catMap[a.category.toLowerCase()]) return catMap[a.category.toLowerCase()];
+  if (a.club) return `#${a.club.replace(/[-\s]+/g, '').replace(/^./, c => c.toUpperCase())}`;
+  return DEFAULT_HASHTAG;
+}
+
 const SLOGAN = "La communauté officielle des passionnés du sport Nîmois";
 
 function useIsMobile() {
@@ -148,8 +172,33 @@ export default function App() {
           }
         } catch {}
 
+        // Charger les articles du pipeline RSS depuis Supabase
+        let rssArticles = [];
+        try {
+          const supaUrl = import.meta.env.VITE_SUPABASE_URL || "https://uiybgzxmlntxkxcqyzgh.supabase.co";
+          const supaKey = import.meta.env.VITE_SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpeWJnenhtbG50eGt4Y3F5emdoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMwMDE5MDgsImV4cCI6MjA5ODU3NzkwOH0.53lAuY4MPNMhoRhT2BBDTXNIydTflh-ZOLMVkVVIXUE";
+          const rssRes = await fetch(
+            `${supaUrl}/rest/v1/articles?select=id,title,excerpt,content,author,category,club,cover_url,source_name,source_url,published_at,created_at&status=eq.published&order=created_at.desc&limit=200`,
+            { headers: { apikey: supaKey, Authorization: `Bearer ${supaKey}` } }
+          );
+          if (rssRes.ok) {
+            const rssData = await rssRes.json();
+            rssArticles = rssData.map(a => ({
+              id: `rss_${a.id}`,
+              image: a.cover_url || "",
+              title: a.title || "",
+              excerpt: a.excerpt || "",
+              content: a.content || a.excerpt || "",
+              author: a.author || "Rédaction NM",
+              hashtag: articleToHashtag(a),
+              date: a.published_at || a.created_at,
+              source: a.source_name,
+            }));
+          }
+        } catch {}
+
         // Fusionner et trier par date décroissante
-        const all = [...manualArticles, ...instaArticles].sort(
+        const all = [...manualArticles, ...instaArticles, ...rssArticles].sort(
           (a, b) => new Date(b.date) - new Date(a.date)
         );
         setArticles(all);
