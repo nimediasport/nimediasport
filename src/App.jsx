@@ -967,7 +967,7 @@ function PostModal({ article, onClose, eng, liked, onLike, onComment, isAdmin, o
           <button onClick={onClose} style={{ background: "none", border: "none", color: "#8A8375", fontSize: 24, lineHeight: 1, padding: "0 4px", cursor: "pointer" }}>×</button>
         </div>
 
-        {/* Tout le contenu défile ensemble : image + texte + actions */}
+        {/* Tout le contenu défile ensemble : image + actions + texte */}
         <div style={{ overflowY: "auto", flexShrink: 1 }}>
 
           {/* Image */}
@@ -988,7 +988,7 @@ function PostModal({ article, onClose, eng, liked, onLike, onComment, isAdmin, o
               <div className="bitter" style={{ fontSize: 19, fontWeight: 900, color: INK, marginBottom: 10, lineHeight: 1.25 }}>{article.title}</div>
             )}
           <div style={{ fontSize: 14, lineHeight: 1.7, color: INK, fontFamily: "'Inter', sans-serif" }}
-            dangerouslySetInnerHTML={{ __html: (article.content || article.excerpt).replace(/<h1[^>]*>.*?<\/h1>/is, '') }} />
+            dangerouslySetInnerHTML={{ __html: (article.content || article.excerpt).replace(new RegExp('<h1[^>]*>[\\s\\S]*?<\\/h1>', 'i'), '') }} />
           <div style={{ marginBottom: 6, marginTop: 10 }}>
             <span className="oswald" style={{ color: RED, fontWeight: 600, fontSize: 13 }}>{hashtag}</span>
           </div>
@@ -998,7 +998,7 @@ function PostModal({ article, onClose, eng, liked, onLike, onComment, isAdmin, o
           </div>
 
           {/* Actions */}
-          <div style={{ display: "flex", alignItems: "center", gap: 4, padding: "8px 14px 10px", borderTop: "1px solid #EAD9DB" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 4, padding: "8px 14px 10px", borderTop: "1px solid #EAD9DB", borderBottom: "1px solid #EAD9DB" }}>
             <button onClick={handleLike} style={{ background: "none", border: "none", display: "flex", alignItems: "center", gap: 5, cursor: "pointer", padding: "4px 8px 4px 0", color: isLiked ? RED : INK }}>
               <Heart size={24} fill={isLiked ? RED : "none"} color={isLiked ? RED : INK} />
               {likes > 0 && <span className="oswald" style={{ fontSize: 13, fontWeight: 600 }}>{likes}</span>}
@@ -1021,6 +1021,9 @@ function PostModal({ article, onClose, eng, liked, onLike, onComment, isAdmin, o
               )}
             </div>
           </div>
+
+          {/* Commentaires (wrapper ouvert depuis "Contenu texte", fermé après la form) */}
+          <div style={{ padding: "0 14px 16px" }}>
 
           {/* Commentaires */}
           {comments.length > 0 && (
@@ -1059,7 +1062,7 @@ function PostModal({ article, onClose, eng, liked, onLike, onComment, isAdmin, o
               </div>
             </div>
           )}
-        </div>
+          </div>
         </div>
       </div>
     </div>
