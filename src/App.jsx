@@ -10,7 +10,7 @@ function ensureFonts() {
   link.id = FONT_LINK_ID;
   link.rel = "stylesheet";
   link.href =
-    "https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap";
+    "https://fonts.googleapis.com/css2?family=Bitter:wght@700;900&family=Inter:wght@400;500;600&family=Oswald:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap";
   document.head.appendChild(link);
 }
 
@@ -39,6 +39,34 @@ const USERS_KEY    = "crocoprono-users";
 const PRONOS_KEY   = "crocoprono-pronostics";
 
 const DEFAULT_HASHTAG = "#SportNimois";
+
+// Fonds colorés par hashtag pour articles sans image
+const HASHTAG_GRADIENT = {
+  "#NîmesOlympique": "linear-gradient(145deg,#1a0203 0%,#8B0C18 100%)",
+  "#Crocos":          "linear-gradient(145deg,#1a0203 0%,#8B0C18 100%)",
+  "#Football":        "linear-gradient(145deg,#1a0203 0%,#8B0C18 100%)",
+  "#USAM":            "linear-gradient(145deg,#011508 0%,#0d5c30 100%)",
+  "#Handball":        "linear-gradient(145deg,#011508 0%,#0d5c30 100%)",
+  "#RCN":             "linear-gradient(145deg,#011a08 0%,#1B6B3C 100%)",
+  "#Rugby":           "linear-gradient(145deg,#1a0a01 0%,#7a3c0a 100%)",
+  "#Basket":          "linear-gradient(145deg,#01051a 0%,#0d2d8a 100%)",
+  "#Triathlon":       "linear-gradient(145deg,#01051a 0%,#1565C0 100%)",
+  "#Tennis":          "linear-gradient(145deg,#011a08 0%,#386e1a 100%)",
+  "#SportNimois":     "linear-gradient(145deg,#1a0203 0%,#4A453C 100%)",
+  "__default__":      "linear-gradient(145deg,#161513 0%,#4A453C 100%)",
+};
+function hashtagGradient(tag) {
+  return HASHTAG_GRADIENT[tag] || HASHTAG_GRADIENT.__default__;
+}
+
+// Badge couleur par hashtag
+const HASHTAG_COLOR = {
+  "#NîmesOlympique": "#C8102E", "#Crocos": "#C8102E", "#Football": "#C8102E",
+  "#USAM": "#1B6B3C", "#Handball": "#1B6B3C", "#RCN": "#1B6B3C",
+  "#Rugby": "#7a3c0a", "#Basket": "#1565C0", "#Triathlon": "#1565C0",
+  "#Tennis": "#386e1a", "#SportNimois": "#555", "__default__": "#555",
+};
+function hashtagColor(tag) { return HASHTAG_COLOR[tag] || HASHTAG_COLOR.__default__; }
 
 // Mapping club/catégorie pipeline → hashtag affiché
 function articleToHashtag(a) {
@@ -324,13 +352,15 @@ export default function App() {
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: WHITE, fontFamily: "'Source Serif 4', serif", color: INK }}>
+    <div style={{ minHeight: "100vh", background: "#F7F4F0", fontFamily: "'Inter', sans-serif", color: INK }}>
       <style>{`
         * { box-sizing: border-box; margin: 0; padding: 0; }
         html, body { overflow-x: hidden; width: 100%; }
         img { max-width: 100%; display: block; }
+        .bitter { font-family: 'Bitter', serif; }
+        .inter { font-family: 'Inter', sans-serif; }
         .oswald { font-family: 'Oswald', sans-serif; }
-        .bebas { font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.5px; }
+        .bebas { font-family: 'Oswald', sans-serif; letter-spacing: 0.5px; }
         .mono { font-family: 'IBM Plex Mono', monospace; }
         a { text-decoration: none; color: inherit; }
         button { font-family: inherit; cursor: pointer; }
@@ -535,106 +565,126 @@ export default function App() {
           </div>
         ) : (
           <>
-            {/* Titre de section */}
-            <div className="last-news-title" style={{ padding: "18px 16px 10px", borderBottom: `2px solid ${RED}`, marginBottom: 2, display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
-              <h1 className="bebas" style={{ fontSize: 28, margin: 0, letterSpacing: 1, color: INK }}>
-                Last <span style={{ color: RED }}>News</span>
-              </h1>
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                <button onClick={() => setShowStandings(true)} className="oswald"
-                  style={{ display: "inline-flex", alignItems: "center", gap: 6, background: RED, color: WHITE, fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, padding: "6px 12px", borderRadius: 3, border: "none", cursor: "pointer", whiteSpace: "nowrap" }}>
-                  ⚽ CLASSEMENT N1
-                </button>
-                <button onClick={() => setShowStandingsUSAM(true)} className="oswald"
-                  style={{ display: "inline-flex", alignItems: "center", gap: 6, background: GREEN, color: WHITE, fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, padding: "6px 12px", borderRadius: 3, border: "none", cursor: "pointer", whiteSpace: "nowrap" }}>
-                  🤾 CLASSEMENT LNH D1
-                </button>
-                <button onClick={() => setShowStandingsLFH(true)} className="oswald"
-                  style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "#1565C0", color: WHITE, fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, padding: "6px 12px", borderRadius: 3, border: "none", cursor: "pointer", whiteSpace: "nowrap" }}>
-                  🤾 CLASSEMENT LFH D2
-                </button>
-              </div>
+            {/* Barre classements */}
+            <div style={{ background: WHITE, borderBottom: `1px solid #E8E0D5`, padding: "10px 20px", display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+              <span className="oswald" style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 1, color: "#8A8375", marginRight: 4 }}>Classements</span>
+              <button onClick={() => setShowStandings(true)} className="oswald"
+                style={{ display: "inline-flex", alignItems: "center", gap: 5, background: RED, color: WHITE, fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, padding: "5px 10px", borderRadius: 3, border: "none", cursor: "pointer", whiteSpace: "nowrap" }}>
+                ⚽ N1 — Nîmes Olympique
+              </button>
+              <button onClick={() => setShowStandingsUSAM(true)} className="oswald"
+                style={{ display: "inline-flex", alignItems: "center", gap: 5, background: GREEN, color: WHITE, fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, padding: "5px 10px", borderRadius: 3, border: "none", cursor: "pointer", whiteSpace: "nowrap" }}>
+                🤾 LNH Starligue — USAM
+              </button>
+              <button onClick={() => setShowStandingsLFH(true)} className="oswald"
+                style={{ display: "inline-flex", alignItems: "center", gap: 5, background: "#1565C0", color: WHITE, fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, padding: "5px 10px", borderRadius: 3, border: "none", cursor: "pointer", whiteSpace: "nowrap" }}>
+                🤾 LFH D2 — Nîmes
+              </button>
             </div>
 
-            {/* Layout : grille + sidebar */}
-            <div className="news-layout" style={{ display: "flex", gap: 20, alignItems: "flex-start", marginTop: 4 }}>
+            {/* Layout principal */}
+            <div style={{ maxWidth: 1200, margin: "0 auto", padding: isMobile ? "16px 12px" : "24px 20px" }}>
 
-              {/* Grille articles */}
-              <div style={{ flex: 1, minWidth: 0, overflow: "hidden", padding: isMobile ? "0 12px" : 0 }}>
-                {/* Barre hashtag horizontale sur mobile */}
-                <div className="hashtag-mobile hashtag-pills" style={{ display: "none", gap: 6, overflowX: "auto", paddingBottom: 10, marginBottom: 8, flexWrap: "nowrap", padding: "0 16px 10px" }}>
+              {/* Pills catégories mobiles */}
+              {isMobile && articles.length > 0 && (
+                <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 12, flexWrap: "nowrap" }}>
                   <button onClick={() => { setActiveTag(null); setCurrentPage(1); }} className="oswald"
-                    style={{ background: !activeTag ? RED : "#F0EBE3", color: !activeTag ? WHITE : INK, border: "none", borderRadius: 20, padding: "5px 12px", fontSize: 11, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0 }}>
+                    style={{ background: !activeTag ? RED : WHITE, color: !activeTag ? WHITE : INK, border: `1px solid ${!activeTag ? RED : "#D8D2C2"}`, borderRadius: 20, padding: "4px 12px", fontSize: 11, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0 }}>
                     Tout
                   </button>
-                  {[...new Set(articles.map(a => a.hashtag || DEFAULT_HASHTAG))].map(tag => (
+                  {[...new Set(articles.map(a => a.hashtag || DEFAULT_HASHTAG))].slice(0,10).map(tag => (
                     <button key={tag} onClick={() => { setActiveTag(activeTag === tag ? null : tag); setCurrentPage(1); }} className="oswald"
-                      style={{ background: activeTag === tag ? RED : "#F0EBE3", color: activeTag === tag ? WHITE : INK, border: "none", borderRadius: 20, padding: "5px 12px", fontSize: 11, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0 }}>
+                      style={{ background: activeTag === tag ? hashtagColor(tag) : WHITE, color: activeTag === tag ? WHITE : INK, border: `1px solid ${activeTag === tag ? hashtagColor(tag) : "#D8D2C2"}`, borderRadius: 20, padding: "4px 12px", fontSize: 11, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0 }}>
                       {tag}
                     </button>
                   ))}
                 </div>
+              )}
 
-                {articles.length === 0 ? (
-                  <div style={{ padding: "20px" }}><EmptyState onGoRedaction={() => setView("redaction")} /></div>
-                ) : (() => {
-                  const filtered = activeTag ? articles.filter(a => a.hashtag === activeTag) : articles;
-                  const totalPages = Math.ceil(filtered.length / ARTICLES_PER_PAGE);
-                  const paginated = filtered.slice((currentPage - 1) * ARTICLES_PER_PAGE, currentPage * ARTICLES_PER_PAGE);
-                  return filtered.length === 0 ? (
-                    <div style={{ padding: "40px 20px", textAlign: "center", color: "#8A8375" }} className="oswald">
-                      Aucun article pour ce hashtag.
-                    </div>
-                  ) : (
-                    <>
-                      <div className="news-grid" style={{
-                        display: "grid",
-                        gridTemplateColumns: isMobile ? "1fr" : "repeat(3, 1fr)",
-                        gap: isMobile ? 12 : 4,
-                        padding: 0,
-                        boxSizing: "border-box",
-                        width: "100%",
-                      }}>
-                        {paginated.map((a) => (
-                          <GridThumb key={a.id} article={a} onOpen={() => setOpenArticle(a)} isMobile={isMobile} />
-                        ))}
-                      </div>
+              {articles.length === 0 ? (
+                <EmptyState onGoRedaction={() => setView("redaction")} />
+              ) : (() => {
+                const filtered = activeTag ? articles.filter(a => (a.hashtag || DEFAULT_HASHTAG) === activeTag) : articles;
+                const heroArticles = !activeTag ? filtered.slice(0, 4) : [];
+                const gridStart = heroArticles.length;
+                const gridArticles = filtered.slice(gridStart);
+                const totalPages = Math.ceil(gridArticles.length / ARTICLES_PER_PAGE);
+                const paginated = gridArticles.slice((currentPage - 1) * ARTICLES_PER_PAGE, currentPage * ARTICLES_PER_PAGE);
 
-                      {/* Pagination */}
-                      {totalPages > 1 && (
-                        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 8, padding: "24px 0 8px", flexWrap: "wrap" }}>
-                          <button onClick={() => { setCurrentPage(p => Math.max(1, p - 1)); window.scrollTo(0, 0); }} disabled={currentPage === 1} className="oswald"
-                            style={{ background: "none", border: `1px solid ${currentPage === 1 ? "#D8D2C2" : RED}`, color: currentPage === 1 ? "#D8D2C2" : RED, borderRadius: 4, padding: "6px 14px", fontSize: 12, fontWeight: 700, cursor: currentPage === 1 ? "default" : "pointer" }}>
-                            ← Précédent
-                          </button>
-                          {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => (
-                            <button key={p} onClick={() => { setCurrentPage(p); window.scrollTo(0, 0); }} className="oswald"
-                              style={{ background: p === currentPage ? RED : "none", color: p === currentPage ? WHITE : INK, border: `1px solid ${p === currentPage ? RED : "#D8D2C2"}`, borderRadius: 4, padding: "6px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer", minWidth: 36 }}>
-                              {p}
-                            </button>
-                          ))}
-                          <button onClick={() => { setCurrentPage(p => Math.min(totalPages, p + 1)); window.scrollTo(0, 0); }} disabled={currentPage === totalPages} className="oswald"
-                            style={{ background: "none", border: `1px solid ${currentPage === totalPages ? "#D8D2C2" : RED}`, color: currentPage === totalPages ? "#D8D2C2" : RED, borderRadius: 4, padding: "6px 14px", fontSize: 12, fontWeight: 700, cursor: currentPage === totalPages ? "default" : "pointer" }}>
-                            Suivant →
-                          </button>
+                return (
+                  <div style={{ display: "flex", gap: 28, alignItems: "flex-start" }}>
+                    {/* Colonne principale */}
+                    <div style={{ flex: 1, minWidth: 0 }}>
+
+                      {/* HERO — 4 premiers articles si pas de filtre */}
+                      {heroArticles.length > 0 && !isMobile && (
+                        <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 4, marginBottom: 28 }}>
+                          {/* Article hero principal */}
+                          <ArticleHero article={heroArticles[0]} onOpen={() => setOpenArticle(heroArticles[0])} />
+                          {/* 3 cartes latérales */}
+                          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                            {heroArticles.slice(1).map(a => (
+                              <ArticleSide key={a.id} article={a} onOpen={() => setOpenArticle(a)} />
+                            ))}
+                          </div>
                         </div>
                       )}
-                    </>
-                  );
-                })()}
-              </div>
 
-              {/* Sidebar hashtags */}
-              {articles.length > 0 && (
-                <HashtagSidebar
-                  articles={articles}
-                  activeTag={activeTag}
-                  onSelect={(tag) => { setActiveTag(tag); setCurrentPage(1); }}
-                />
-              )}
+                      {/* Titre section grille */}
+                      {filtered.length > 0 && (
+                        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
+                          <div style={{ width: 4, height: 20, background: RED, borderRadius: 2, flexShrink: 0 }} />
+                          <h2 className="oswald" style={{ fontSize: 15, fontWeight: 700, textTransform: "uppercase", letterSpacing: 1, margin: 0, color: INK }}>
+                            {activeTag ? activeTag : "Toute l'actualité"}
+                          </h2>
+                          <div style={{ flex: 1, height: 1, background: "#E8E0D5" }} />
+                        </div>
+                      )}
+
+                      {/* GRILLE articles */}
+                      {filtered.length === 0 ? (
+                        <div style={{ padding: "40px 0", textAlign: "center", color: "#8A8375" }} className="oswald">Aucun article pour cette catégorie.</div>
+                      ) : (
+                        <>
+                          <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(3, 1fr)", gap: 20, marginBottom: 28 }}>
+                            {(isMobile ? filtered.slice((currentPage-1)*ARTICLES_PER_PAGE, currentPage*ARTICLES_PER_PAGE) : paginated).map(a => (
+                              <ArticleCard key={a.id} article={a} onOpen={() => setOpenArticle(a)} />
+                            ))}
+                          </div>
+
+                          {/* Pagination */}
+                          {totalPages > 1 && (
+                            <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 6, padding: "8px 0 20px", flexWrap: "wrap" }}>
+                              <button onClick={() => { setCurrentPage(p => Math.max(1, p-1)); window.scrollTo(0,0); }} disabled={currentPage===1} className="oswald"
+                                style={{ background: "none", border: `1px solid ${currentPage===1?"#D8D2C2":RED}`, color: currentPage===1?"#D8D2C2":RED, borderRadius: 4, padding: "6px 14px", fontSize: 12, fontWeight: 700, cursor: currentPage===1?"default":"pointer" }}>
+                                ← Précédent
+                              </button>
+                              {Array.from({length: Math.min(totalPages,7)}, (_,i) => i+1).map(p => (
+                                <button key={p} onClick={() => { setCurrentPage(p); window.scrollTo(0,0); }} className="oswald"
+                                  style={{ background: p===currentPage?RED:"none", color: p===currentPage?WHITE:INK, border: `1px solid ${p===currentPage?RED:"#D8D2C2"}`, borderRadius: 4, padding: "6px 10px", fontSize: 12, fontWeight: 700, cursor: "pointer", minWidth: 34 }}>
+                                  {p}
+                                </button>
+                              ))}
+                              <button onClick={() => { setCurrentPage(p => Math.min(totalPages,p+1)); window.scrollTo(0,0); }} disabled={currentPage===totalPages} className="oswald"
+                                style={{ background: "none", border: `1px solid ${currentPage===totalPages?"#D8D2C2":RED}`, color: currentPage===totalPages?"#D8D2C2":RED, borderRadius: 4, padding: "6px 14px", fontSize: 12, fontWeight: 700, cursor: currentPage===totalPages?"default":"pointer" }}>
+                                Suivant →
+                              </button>
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </div>
+
+                    {/* Sidebar catégories — desktop uniquement */}
+                    {!isMobile && articles.length > 0 && (
+                      <HashtagSidebar articles={articles} activeTag={activeTag} onSelect={(tag) => { setActiveTag(tag); setCurrentPage(1); }} />
+                    )}
+                  </div>
+                );
+              })()}
             </div>
 
-            {/* Modal post au clic */}
+            {/* Modal article */}
             {openArticle && (
               <PostModal
                 article={openArticle}
@@ -674,6 +724,121 @@ export default function App() {
           </button>
         </div>
       </footer>
+    </div>
+  );
+}
+
+// ─── COMPOSANTS ÉDITORIAUX ────────────────────────────────────────────────────
+
+function ArticleFallback({ hashtag, style = {} }) {
+  const gradient = hashtagGradient(hashtag);
+  return (
+    <div style={{ width: "100%", height: "100%", background: gradient, display: "flex", alignItems: "center", justifyContent: "center", ...style }}>
+      <span className="oswald" style={{ color: "rgba(255,255,255,0.12)", fontSize: 22, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", textAlign: "center", padding: "0 16px" }}>
+        NÎMEDIASPORT
+      </span>
+    </div>
+  );
+}
+
+function ArticleHero({ article, onOpen }) {
+  const [failed, setFailed] = useState(false);
+  const hashtag = article.hashtag || DEFAULT_HASHTAG;
+  const hasImg = article.image && !failed;
+  return (
+    <div onClick={onOpen} className="card" style={{ position: "relative", cursor: "pointer", borderRadius: 6, overflow: "hidden", aspectRatio: "16/10", background: "#1a1a1a" }}>
+      {hasImg ? (
+        <img src={article.image} alt="" onError={() => setFailed(true)}
+          style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+      ) : (
+        <ArticleFallback hashtag={hashtag} style={{ position: "absolute", inset: 0 }} />
+      )}
+      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.3) 50%, transparent 100%)" }} />
+      <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "20px 20px 18px" }}>
+        <span style={{ display: "inline-block", background: hashtagColor(hashtag), color: WHITE, fontSize: 10, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", padding: "3px 8px", borderRadius: 2, marginBottom: 10, fontFamily: "'IBM Plex Mono', monospace" }}>
+          {hashtag.replace('#', '')}
+        </span>
+        {article.title && (
+          <div className="bitter" style={{ color: WHITE, fontSize: 24, fontWeight: 900, lineHeight: 1.2, marginBottom: 8, textShadow: "0 1px 4px rgba(0,0,0,0.5)" }}>
+            {article.title}
+          </div>
+        )}
+        {article.excerpt && (
+          <div style={{ color: "rgba(255,255,255,0.75)", fontSize: 13, lineHeight: 1.5, overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", fontFamily: "'Inter', sans-serif" }}>
+            {article.excerpt}
+          </div>
+        )}
+        <div className="mono" style={{ color: "rgba(255,255,255,0.45)", fontSize: 10, marginTop: 8 }}>
+          {article.author || "Rédaction NM"} · {formatDate(article.date)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ArticleSide({ article, onOpen }) {
+  const [failed, setFailed] = useState(false);
+  const hashtag = article.hashtag || DEFAULT_HASHTAG;
+  const hasImg = article.image && !failed;
+  return (
+    <div onClick={onOpen} className="card" style={{ position: "relative", cursor: "pointer", borderRadius: 6, overflow: "hidden", flex: 1, minHeight: 90, background: "#1a1a1a" }}>
+      {hasImg ? (
+        <img src={article.image} alt="" onError={() => setFailed(true)}
+          style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", position: "absolute", inset: 0 }} />
+      ) : (
+        <ArticleFallback hashtag={hashtag} style={{ position: "absolute", inset: 0 }} />
+      )}
+      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.2) 70%, transparent 100%)" }} />
+      <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "12px 14px 10px" }}>
+        <span style={{ display: "inline-block", background: hashtagColor(hashtag), color: WHITE, fontSize: 9, fontWeight: 700, letterSpacing: 0.8, textTransform: "uppercase", padding: "2px 6px", borderRadius: 2, marginBottom: 5, fontFamily: "'IBM Plex Mono', monospace" }}>
+          {hashtag.replace('#', '')}
+        </span>
+        {article.title && (
+          <div className="oswald" style={{ color: WHITE, fontSize: 13, fontWeight: 700, lineHeight: 1.25 }}>
+            {article.title}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ArticleCard({ article, onOpen }) {
+  const [failed, setFailed] = useState(false);
+  const hashtag = article.hashtag || DEFAULT_HASHTAG;
+  const hasImg = article.image && !failed;
+  return (
+    <div onClick={onOpen} className="card" style={{ background: WHITE, borderRadius: 6, overflow: "hidden", cursor: "pointer", boxShadow: "0 1px 4px rgba(0,0,0,0.07)" }}>
+      {/* Image */}
+      <div style={{ aspectRatio: "16/9", overflow: "hidden", position: "relative", background: "#1a1a1a" }}>
+        {hasImg ? (
+          <img src={article.image} alt="" onError={() => setFailed(true)}
+            style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+        ) : (
+          <ArticleFallback hashtag={hashtag} />
+        )}
+        {/* Badge catégorie sur l'image */}
+        <span style={{ position: "absolute", top: 10, left: 10, background: hashtagColor(hashtag), color: WHITE, fontSize: 9, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", padding: "3px 7px", borderRadius: 2, fontFamily: "'IBM Plex Mono', monospace" }}>
+          {hashtag.replace('#', '')}
+        </span>
+      </div>
+      {/* Contenu texte */}
+      <div style={{ padding: "14px 14px 12px" }}>
+        {article.title && (
+          <div className="bitter" style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.3, color: INK, marginBottom: 6 }}>
+            {article.title}
+          </div>
+        )}
+        {article.excerpt && (
+          <div style={{ fontSize: 12.5, lineHeight: 1.55, color: "#6B6456", marginBottom: 8, overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", fontFamily: "'Inter', sans-serif" }}>
+            {article.excerpt}
+          </div>
+        )}
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <span className="mono" style={{ fontSize: 10, color: "#A09080" }}>{formatDate(article.date)}</span>
+          <span className="mono" style={{ fontSize: 10, color: "#A09080" }}>{article.author || "Rédaction NM"}</span>
+        </div>
+      </div>
     </div>
   );
 }
