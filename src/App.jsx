@@ -173,13 +173,14 @@ export default function App() {
           const supaUrl = import.meta.env.VITE_SUPABASE_URL || "https://uiybgzxmlntxkxcqyzgh.supabase.co";
           const supaKey = import.meta.env.VITE_SUPABASE_ANON_KEY || "";
           const rssRes = await fetch(
-            `${supaUrl}/rest/v1/articles?select=id,title,excerpt,content,author,category,club,cover_url,source_name,source_url,published_at,created_at&status=eq.published&order=created_at.desc&limit=200`,
+            `${supaUrl}/rest/v1/articles?select=id,slug,title,excerpt,content,author,category,club,cover_url,source_name,source_url,published_at,created_at&status=eq.published&order=created_at.desc&limit=200`,
             { headers: { apikey: supaKey, Authorization: `Bearer ${supaKey}` } }
           );
           if (rssRes.ok) {
             const rssData = await rssRes.json();
             rssArticles = rssData.map(a => ({
               id: `rss_${a.id}`,
+              slug: a.slug || "",
               image: a.cover_url || "",
               title: a.title || "",
               excerpt: a.excerpt || "",
@@ -198,6 +199,13 @@ export default function App() {
           (a, b) => new Date(b.date) - new Date(a.date)
         );
         setArticles(all);
+
+        // Ouvrir l'article si l'URL contient un hash slug
+        const hash = window.location.hash.replace('#', '');
+        if (hash) {
+          const found = all.find(a => a.slug === hash);
+          if (found) setOpenArticle(found);
+        }
       } catch {
         setArticles([]);
       }
@@ -656,7 +664,7 @@ export default function App() {
             {openArticle && (
               <PostModal
                 article={openArticle}
-                onClose={() => setOpenArticle(null)}
+                onClose={() => { setOpenArticle(null); window.location.hash = ""; history.replaceState(null, "", window.location.pathname); }}
                 eng={engagement[openArticle.id] || { likes: 0, comments: [] }}
                 liked={!!likedByMe[openArticle.id]}
                 onLike={() => toggleLike(openArticle.id)}
@@ -713,7 +721,7 @@ function ArticleHero({ article, onOpen }) {
   const [failed, setFailed] = useState(false);
   const hashtag = article.hashtag || DEFAULT_HASHTAG;
   const hasImg = article.image && !failed;
-  const handleClick = () => article.source_url ? window.open(article.source_url, "_blank", "noopener") : onOpen();
+  const handleClick = () => { if (article.slug) window.location.hash = article.slug; onOpen(); };
   return (
     <div onClick={handleClick} className="card" style={{ position: "relative", cursor: "pointer", borderRadius: 6, overflow: "hidden", aspectRatio: "16/10", background: "#1a1a1a" }}>
       {hasImg ? (
@@ -749,7 +757,7 @@ function ArticleSide({ article, onOpen }) {
   const [failed, setFailed] = useState(false);
   const hashtag = article.hashtag || DEFAULT_HASHTAG;
   const hasImg = article.image && !failed;
-  const handleClick = () => article.source_url ? window.open(article.source_url, "_blank", "noopener") : onOpen();
+  const handleClick = () => { if (article.slug) window.location.hash = article.slug; onOpen(); };
   return (
     <div onClick={handleClick} className="card" style={{ position: "relative", cursor: "pointer", borderRadius: 6, overflow: "hidden", flex: 1, minHeight: 90, background: "#1a1a1a" }}>
       {hasImg ? (
@@ -777,7 +785,7 @@ function ArticleCard({ article, onOpen }) {
   const [failed, setFailed] = useState(false);
   const hashtag = article.hashtag || DEFAULT_HASHTAG;
   const hasImg = article.image && !failed;
-  const handleClick = () => article.source_url ? window.open(article.source_url, "_blank", "noopener") : onOpen();
+  const handleClick = () => { if (article.slug) window.location.hash = article.slug; onOpen(); };
   return (
     <div onClick={handleClick} className="card" style={{ background: WHITE, borderRadius: 6, overflow: "hidden", cursor: "pointer", boxShadow: "0 1px 4px rgba(0,0,0,0.07)" }}>
       {/* Image */}
@@ -1009,9 +1017,18 @@ function PostModal({ article, onClose, eng, liked, onLike, onComment, isAdmin, o
           <div style={{ marginBottom: 8 }}>
             <span className="oswald" style={{ color: RED, fontWeight: 600, fontSize: 13 }}>{hashtag}</span>
           </div>
-          <div className="mono" style={{ fontSize: 10, color: "#A09080", marginBottom: 14 }}>
+          <div className="mono" style={{ fontSize: 10, color: "#A09080", marginBottom: 10 }}>
             {formatDate(article.date)} — {article.author || "Rédaction"}
           </div>
+
+          {/* Lien source */}
+          {article.source_url && (
+            <a href={article.source_url} target="_blank" rel="noopener noreferrer"
+              className="oswald"
+              style={{ display: "inline-block", marginBottom: 14, fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, color: WHITE, background: INK, padding: "6px 12px", borderRadius: 3, textDecoration: "none" }}>
+              → Lire l'article original {article.source ? `(${article.source})` : ""}
+            </a>
+          )}
 
           {/* Commentaires */}
           {comments.length > 0 && (
