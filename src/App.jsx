@@ -972,7 +972,7 @@ function PostModal({ article, onClose, eng, liked, onLike, onComment, isAdmin, o
         <div style={{ overflowY: "auto", flexShrink: 1 }}>
 
           {/* Image */}
-          <div style={{ aspectRatio: "4 / 5", background: "#F4EBEC", overflow: "hidden" }}>
+          <div style={{ aspectRatio: "4 / 5", background: "#F4EBEC", overflow: "hidden", position: "relative" }}>
             {article.image && !failed ? (
               <img src={article.image} alt="" onError={() => setFailed(true)}
                 style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
@@ -981,14 +981,13 @@ function PostModal({ article, onClose, eng, liked, onLike, onComment, isAdmin, o
                 <ImageOff size={32} color={RED} />
               </div>
             )}
+            {article.imageCredit && (
+              <div className="mono" style={{ position: "absolute", top: 8, left: 8, display: "flex", alignItems: "center", gap: 4, background: "rgba(0,0,0,0.45)", borderRadius: 3, padding: "3px 7px", fontSize: 10, color: "#fff", backdropFilter: "blur(4px)" }}>
+                <span>📷</span>
+                <span>{article.imageCredit}</span>
+              </div>
+            )}
           </div>
-
-          {/* Crédit photo */}
-          {article.imageCredit && (
-            <div className="mono" style={{ fontSize: 10, color: "#A09080", padding: "4px 10px 4px", textAlign: "right" }}>
-              © {article.imageCredit}
-            </div>
-          )}
 
           {/* Contenu texte */}
           <div style={{ padding: "14px 14px 6px" }}>
