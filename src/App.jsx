@@ -173,7 +173,7 @@ export default function App() {
           const supaUrl = import.meta.env.VITE_SUPABASE_URL || "https://uiybgzxmlntxkxcqyzgh.supabase.co";
           const supaKey = import.meta.env.VITE_SUPABASE_ANON_KEY || "";
           const rssRes = await fetch(
-            `${supaUrl}/rest/v1/articles?select=id,slug,title,excerpt,content,author,category,club,cover_url,source_name,source_url,published_at,created_at&status=eq.published&order=created_at.desc&limit=200`,
+            `${supaUrl}/rest/v1/articles?select=id,slug,title,excerpt,content,author,category,club,cover_url,cover_alt,source_name,source_url,published_at,created_at&status=eq.published&order=created_at.desc&limit=200`,
             { headers: { apikey: supaKey, Authorization: `Bearer ${supaKey}` } }
           );
           if (rssRes.ok) {
@@ -190,6 +190,7 @@ export default function App() {
               date: a.published_at || a.created_at,
               source: a.source_name,
               source_url: a.source_url || "",
+              imageCredit: a.cover_alt || "",
             }));
           }
         } catch {}
@@ -982,6 +983,13 @@ function PostModal({ article, onClose, eng, liked, onLike, onComment, isAdmin, o
             )}
           </div>
 
+          {/* Crédit photo */}
+          {article.imageCredit && (
+            <div className="mono" style={{ fontSize: 10, color: "#A09080", padding: "4px 10px 4px", textAlign: "right" }}>
+              © {article.imageCredit}
+            </div>
+          )}
+
           {/* Contenu texte */}
           <div style={{ padding: "14px 14px 6px" }}>
             {article.title && (
@@ -1148,6 +1156,7 @@ function CommunitySubmitForm({ onSubmit, onClose }) {
 function EditModal({ article, onSave, onClose }) {
   const [image, setImage] = useState(article.image || "");
   const [imageLoading, setImageLoading] = useState(false);
+  const [imageCredit, setImageCredit] = useState(article.imageCredit || article.cover_alt || "");
   const [artTitle, setArtTitle] = useState(article.title || "");
   const [excerpt, setExcerpt] = useState(article.excerpt || "");
   const [content, setContent] = useState(article.content || "");
@@ -1187,6 +1196,10 @@ function EditModal({ article, onSave, onClose }) {
             {image && <div style={{ marginTop: 8, width: 80, aspectRatio: "1/1", borderRadius: 4, overflow: "hidden", border: "1px solid #D8D2C2" }}><img src={image} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /></div>}
           </div>
           <div>
+            <label style={labelStyle}>Source de la photographie</label>
+            <input style={inputStyle} value={imageCredit} onChange={e => setImageCredit(e.target.value)} placeholder="Ex. Ville de Nîmes, AFP, Jean Dupont…" />
+          </div>
+          <div>
             <label style={labelStyle}>Hashtag</label>
             <input style={inputStyle} value={hashtag} onChange={e => setHashtag(e.target.value)} />
           </div>
@@ -1201,7 +1214,7 @@ function EditModal({ article, onSave, onClose }) {
               💡 Lien cliquable : <span style={{ background: "#F0EBE3", padding: "2px 6px", borderRadius: 3, fontFamily: "monospace" }}>[mot](https://url.com)</span>
             </div>
           </div>
-          <button onClick={() => onSave({ image, title: artTitle, excerpt: content || excerpt, content: content || excerpt, hashtag: (hashtag.startsWith("#") ? hashtag : "#"+hashtag).replace(/\s+/g,"") })} className="oswald" style={{ background: RED, color: WHITE, border: "none", borderRadius: 4, padding: "11px", fontSize: 13, fontWeight: 700, textTransform: "uppercase", cursor: "pointer" }}>
+          <button onClick={() => onSave({ image, imageCredit: imageCredit.trim(), cover_alt: imageCredit.trim(), title: artTitle, excerpt: content || excerpt, content: content || excerpt, hashtag: (hashtag.startsWith("#") ? hashtag : "#"+hashtag).replace(/\s+/g,"") })} className="oswald" style={{ background: RED, color: WHITE, border: "none", borderRadius: 4, padding: "11px", fontSize: 13, fontWeight: 700, textTransform: "uppercase", cursor: "pointer" }}>
             Enregistrer les modifications
           </button>
         </div>
@@ -1231,6 +1244,7 @@ function Redaction({ onPublish, saving, articles, onDelete, pending, onApprove, 
   const today = new Date().toISOString().slice(0, 10);
   const [image, setImage] = useState("");
   const [imageLoading, setImageLoading] = useState(false);
+  const [imageCredit, setImageCredit] = useState("");
   const [title, setTitle] = useState("");
   const [excerpt, setExcerpt] = useState("");
   const [content, setContent] = useState("");
@@ -1359,6 +1373,7 @@ Réponds UNIQUEMENT avec un objet JSON valide, sans balises markdown, sans texte
     tag = tag.replace(/\s+/g, "");
     await onPublish({
       image: image,
+      imageCredit: imageCredit.trim(),
       title: title.trim(),
       excerpt: content.trim(),
       content: content.trim(),
@@ -1366,7 +1381,7 @@ Réponds UNIQUEMENT avec un objet JSON valide, sans balises markdown, sans texte
       hashtag: tag,
       pubDate: pubDate,
     });
-    setImage(""); setTitle(""); setExcerpt(""); setContent(""); setAuthor("");
+    setImage(""); setImageCredit(""); setTitle(""); setExcerpt(""); setContent(""); setAuthor("");
     setHashtag(DEFAULT_HASHTAG); setPubDate(today);
     setBrief(""); setAiFilled(false);
   };
@@ -1445,6 +1460,10 @@ Réponds UNIQUEMENT avec un objet JSON valide, sans balises markdown, sans texte
               <img src={image} alt="Aperçu" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
             </div>
           )}
+        </div>
+        <div>
+          <label style={labelStyle}>Source de la photographie</label>
+          <input style={inputStyle} value={imageCredit} onChange={(e) => setImageCredit(e.target.value)} placeholder="Ex. Ville de Nîmes, AFP, Jean Dupont…" />
         </div>
         <div>
           <label style={labelStyle}>Hashtag du sujet</label>
