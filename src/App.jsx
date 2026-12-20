@@ -1032,7 +1032,7 @@ function PostModal({ article, onClose, eng, liked, onLike, onComment, isAdmin, o
     ctx.fillStyle = "rgba(255,255,255,0.6)";
     ctx.font = "700 30px 'Oswald', sans-serif";
     ctx.textBaseline = "bottom";
-    ctx.fillText("NIMEDIASPORT.NET", 54, H - 46);
+    ctx.fillText("À LIRE SUR NIMEDIASPORT.NET", 54, H - 46);
 
     const url = canvas.toDataURL("image/png");
     setIgUrl(url); setIgLoading(false); setShowIG(true);
