@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { storage } from "./supabase";
-import { PenSquare, Trash2, Calendar, User, ChevronRight, Loader2, Heart, MessageCircle, Send, Bookmark, ImageOff, Sparkles, Mail, Lock } from "lucide-react";
+import { PenSquare, Trash2, Calendar, User, ChevronRight, Loader2, Heart, MessageCircle, Send, Bookmark, ImageOff, Sparkles, Mail, Lock, Camera } from "lucide-react";
 
 const FONT_LINK_ID = "nimediasport-fonts";
 
@@ -926,6 +926,117 @@ function PostModal({ article, onClose, eng, liked, onLike, onComment, isAdmin, o
   const [isLiked, setIsLiked] = useState(liked);
   const [showCommentBox, setShowCommentBox] = useState(false);
   const [shared, setShared] = useState(false);
+  const [showIG, setShowIG] = useState(false);
+  const [igUrl, setIgUrl] = useState("");
+  const [igLoading, setIgLoading] = useState(false);
+
+  const generateInstagramCard = async () => {
+    setIgLoading(true);
+    const W = 1080, H = 1350;
+    const canvas = document.createElement("canvas");
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext("2d");
+
+    // 1. Fond dégradé couleur club
+    const gradStr = hashtagGradient(hashtag);
+    const cols = gradStr.match(/#[0-9a-fA-F]{3,8}/g) || ["#161513","#4A453C"];
+    const bg = ctx.createLinearGradient(W*0.1, 0, W*0.9, H);
+    bg.addColorStop(0, cols[0]); bg.addColorStop(1, cols[cols.length-1]);
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+    // 2. Photo article
+    if (article.image) {
+      await new Promise(res => {
+        const img = new Image();
+        img.onload = () => {
+          const iw = img.naturalWidth, ih = img.naturalHeight;
+          const scale = Math.max(W/iw, H/ih);
+          const dw = iw*scale, dh = ih*scale;
+          ctx.drawImage(img, (W-dw)/2, (H-dh)/2, dw, dh);
+          res();
+        };
+        img.onerror = res; img.src = article.image;
+      });
+    }
+
+    // 3. Overlay sombre bas (pour lisibilité titre)
+    const ov = ctx.createLinearGradient(0, H*0.3, 0, H);
+    ov.addColorStop(0, "rgba(0,0,0,0)");
+    ov.addColorStop(0.4, "rgba(0,0,0,0.6)");
+    ov.addColorStop(1, "rgba(0,0,0,0.93)");
+    ctx.fillStyle = ov; ctx.fillRect(0, 0, W, H);
+
+    // 4. Overlay sombre haut (logo)
+    const topOv = ctx.createLinearGradient(0, 0, 0, 220);
+    topOv.addColorStop(0, "rgba(0,0,0,0.5)"); topOv.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = topOv; ctx.fillRect(0, 0, W, 220);
+
+    // 5. Chargement fonts
+    try { await Promise.all([
+      document.fonts.load("900 88px 'Bitter'"),
+      document.fonts.load("700 34px 'Oswald'"),
+    ]); } catch {}
+
+    // 6. Bande couleur club en bas
+    ctx.fillStyle = hashtagColor(hashtag);
+    ctx.fillRect(0, H-10, W, 10);
+
+    // 7. Logo NM haut droit
+    await new Promise(res => {
+      const logo = new Image();
+      logo.onload = () => {
+        const sz = 112, cx = W-70, cy = 70;
+        ctx.save();
+        ctx.beginPath(); ctx.arc(cx, cy, sz/2+5, 0, Math.PI*2);
+        ctx.fillStyle = "rgba(255,255,255,0.1)"; ctx.fill();
+        ctx.beginPath(); ctx.arc(cx, cy, sz/2, 0, Math.PI*2); ctx.clip();
+        ctx.drawImage(logo, cx-sz/2, cy-sz/2, sz, sz);
+        ctx.restore(); res();
+      };
+      logo.onerror = res; logo.src = LOGO_SRC;
+    });
+
+    // 8. Crédit photo haut gauche
+    if (article.imageCredit) {
+      ctx.fillStyle = "rgba(255,255,255,0.6)";
+      ctx.font = "400 26px 'IBM Plex Mono', monospace";
+      ctx.textBaseline = "middle";
+      ctx.fillText("© " + article.imageCredit, 54, 70);
+    }
+
+    // 9. Titre (Bitter 900, word-wrap, max 3 lignes)
+    const titleText = article.title || "";
+    if (titleText) {
+      let fs = 90;
+      const maxW = W - 108;
+      const wrap = (size) => {
+        ctx.font = `900 ${size}px 'Bitter', serif`;
+        const lines = []; let line = "";
+        for (const w of titleText.split(" ")) {
+          const t = line ? line+" "+w : w;
+          if (ctx.measureText(t).width > maxW) { if (line) lines.push(line); line=w; }
+          else line=t;
+        }
+        if (line) lines.push(line); return lines;
+      };
+      let lines = wrap(fs);
+      while (lines.length > 3 && fs > 54) { fs -= 6; lines = wrap(fs); }
+      ctx.font = `900 ${fs}px 'Bitter', serif`;
+      ctx.fillStyle = "#fff"; ctx.textBaseline = "bottom";
+      const lh = fs * 1.18;
+      const baseY = H - 115;
+      lines.forEach((l, i) => ctx.fillText(l, 54, baseY - (lines.length-1-i)*lh));
+    }
+
+    // 10. Branding "NIMEDIASPORT.NET"
+    ctx.fillStyle = "rgba(255,255,255,0.6)";
+    ctx.font = "700 30px 'Oswald', sans-serif";
+    ctx.textBaseline = "bottom";
+    ctx.fillText("NIMEDIASPORT.NET", 54, H - 46);
+
+    const url = canvas.toDataURL("image/png");
+    setIgUrl(url); setIgLoading(false); setShowIG(true);
+  };
 
   const handleLike = () => {
     const next = !isLiked;
@@ -956,6 +1067,21 @@ function PostModal({ article, onClose, eng, liked, onLike, onComment, isAdmin, o
   };
 
   return (
+    <>
+    {/* Overlay plein écran carte Instagram */}
+    {showIG && igUrl && (
+      <div style={{ position: "fixed", inset: 0, zIndex: 400, background: "#000", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
+        <button onClick={() => setShowIG(false)} style={{ position: "absolute", top: 16, right: 16, background: "rgba(255,255,255,0.15)", border: "none", color: "#fff", borderRadius: "50%", width: 42, height: 42, fontSize: 22, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", lineHeight: 1 }}>×</button>
+        <img src={igUrl} alt="Carte Instagram" style={{ maxWidth: "100%", maxHeight: "85vh", objectFit: "contain", display: "block", borderRadius: 4 }} />
+        <p className="oswald" style={{ color: "rgba(255,255,255,0.45)", fontSize: 12, marginTop: 10, textTransform: "uppercase", letterSpacing: 0.5 }}>
+          Capturez l'écran pour partager
+        </p>
+        <a href={igUrl} download={`nimediasport-${article.slug || "article"}.png`} className="mono" style={{ marginTop: 6, color: "rgba(255,255,255,0.3)", fontSize: 11 }}>
+          ou télécharger ↓
+        </a>
+      </div>
+    )}
+
     <div onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 100, background: "rgba(0,0,0,0.85)", display: "flex", alignItems: "center", justifyContent: "center", padding: 12 }}>
       <div onClick={e => e.stopPropagation()} className="post-modal-inner" style={{ background: WHITE, borderRadius: 10, overflow: "hidden", width: "100%", maxWidth: 480, maxHeight: "94vh", display: "flex", flexDirection: "column" }}>
 
@@ -1021,6 +1147,9 @@ function PostModal({ article, onClose, eng, liked, onLike, onComment, isAdmin, o
               <Send size={22} />
               {shared && <span className="oswald" style={{ fontSize: 11, color: RED }}>Copié !</span>}
             </button>
+            <button onClick={generateInstagramCard} disabled={igLoading} title="Créer une carte Instagram" style={{ background: "none", border: "none", display: "flex", alignItems: "center", gap: 5, cursor: igLoading ? "not-allowed" : "pointer", padding: "4px 8px", color: INK, opacity: igLoading ? 0.5 : 1 }}>
+              {igLoading ? <Loader2 size={22} style={{ animation: "spin 1s linear infinite" }} /> : <Camera size={22} />}
+            </button>
             <div style={{ marginLeft: "auto" }}>
               {isAdmin ? (
                 <button onClick={onEdit} title="Modifier l'article" style={{ background: "none", border: "none", color: INK, padding: 4, cursor: "pointer", display: "flex", alignItems: "center", gap: 5 }}>
@@ -1076,6 +1205,7 @@ function PostModal({ article, onClose, eng, liked, onLike, onComment, isAdmin, o
         </div>
       </div>
     </div>
+    </>
   );
 }
 
