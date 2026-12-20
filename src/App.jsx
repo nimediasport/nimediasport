@@ -987,6 +987,9 @@ function PostModal({ article, onClose, eng, liked, onLike, onComment, isAdmin, o
                 <span>{article.imageCredit}</span>
               </div>
             )}
+            <div style={{ position: "absolute", top: 8, right: 8, background: "rgba(0,0,0,0.45)", borderRadius: 6, padding: 4, backdropFilter: "blur(4px)", lineHeight: 0 }}>
+              <Logo size={28} />
+            </div>
           </div>
 
           {/* Contenu texte */}
