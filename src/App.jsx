@@ -40,6 +40,55 @@ const PRONOS_KEY   = "crocoprono-pronostics";
 
 const DEFAULT_HASHTAG = "#SportNimois";
 
+// ── Supabase ─────────────────────────────────────────────────────────────────
+const SB_URL = "https://uiybgzxmlntxkxcqyzgh.supabase.co";
+const SB_KEY = import.meta.env.VITE_SB_SERVICE_KEY || "";
+
+/** Upload une image (data URI base64) dans Supabase Storage bucket "covers".
+ *  Retourne l'URL publique permanente, ou null en cas d'erreur. */
+async function uploadCover(dataUri, slug) {
+  try {
+    const res = await fetch(dataUri);
+    const blob = await res.blob();
+    const path = `${slug || "article"}-${Date.now()}.jpg`;
+    const up = await fetch(`${SB_URL}/storage/v1/object/covers/${path}`, {
+      method: "POST",
+      headers: {
+        apikey: SB_KEY,
+        Authorization: `Bearer ${SB_KEY}`,
+        "Content-Type": "image/jpeg",
+        "x-upsert": "true",
+      },
+      body: blob,
+    });
+    if (!up.ok) return null;
+    return `${SB_URL}/storage/v1/object/public/covers/${path}`;
+  } catch { return null; }
+}
+
+/** Patch un article Supabase (par son UUID) avec les champs fournis. */
+async function patchSupabaseArticle(uuid, fields) {
+  if (!SB_KEY || !uuid) return;
+  await fetch(`${SB_URL}/rest/v1/articles?id=eq.${uuid}`, {
+    method: "PATCH",
+    headers: {
+      apikey: SB_KEY,
+      Authorization: `Bearer ${SB_KEY}`,
+      "Content-Type": "application/json",
+      Prefer: "return=minimal",
+    },
+    body: JSON.stringify(fields),
+  });
+}
+
+/** Extrait l'UUID Supabase depuis un id d'article front (rss_UUID ou UUID direct). */
+function extractSupabaseId(id = "") {
+  if (id.startsWith("rss_")) return id.slice(4);
+  // UUID basique : 8-4-4-4-12
+  if (/^[0-9a-f-]{36}$/i.test(id)) return id;
+  return null;
+}
+
 // Fonds colorés par hashtag pour articles sans image
 const HASHTAG_GRADIENT = {
   "#NîmesOlympique": "linear-gradient(145deg,#1a0203 0%,#8B0C18 100%)",
@@ -1289,6 +1338,7 @@ function EditModal({ article, onSave, onClose }) {
   const [image, setImage] = useState(article.image || "");
   const [imageLoading, setImageLoading] = useState(false);
   const [imageCredit, setImageCredit] = useState(article.imageCredit || article.cover_alt || "");
+  const [uploading, setUploading] = useState(false);
   const [artTitle, setArtTitle] = useState(article.title || "");
   const [excerpt, setExcerpt] = useState(article.excerpt || "");
   const [content, setContent] = useState(article.content || "");
@@ -1346,8 +1396,26 @@ function EditModal({ article, onSave, onClose }) {
               💡 Lien cliquable : <span style={{ background: "#F0EBE3", padding: "2px 6px", borderRadius: 3, fontFamily: "monospace" }}>[mot](https://url.com)</span>
             </div>
           </div>
-          <button onClick={() => onSave({ image, imageCredit: imageCredit.trim(), cover_alt: imageCredit.trim(), title: artTitle, excerpt: content || excerpt, content: content || excerpt, hashtag: (hashtag.startsWith("#") ? hashtag : "#"+hashtag).replace(/\s+/g,"") })} className="oswald" style={{ background: RED, color: WHITE, border: "none", borderRadius: 4, padding: "11px", fontSize: 13, fontWeight: 700, textTransform: "uppercase", cursor: "pointer" }}>
-            Enregistrer les modifications
+          <button onClick={async () => {
+            setUploading(true);
+            let finalImage = image;
+            if (image && image.startsWith("data:")) {
+              const uuid = extractSupabaseId(article.id);
+              const url = await uploadCover(image, article.slug || article.id);
+              if (url) {
+                finalImage = url;
+                if (uuid) await patchSupabaseArticle(uuid, { cover_url: url, cover_alt: imageCredit.trim() });
+              }
+            } else if (article.id) {
+              const uuid = extractSupabaseId(article.id);
+              if (uuid && imageCredit.trim() !== (article.imageCredit || article.cover_alt || "")) {
+                await patchSupabaseArticle(uuid, { cover_alt: imageCredit.trim() });
+              }
+            }
+            setUploading(false);
+            onSave({ image: finalImage, imageCredit: imageCredit.trim(), cover_alt: imageCredit.trim(), title: artTitle, excerpt: content || excerpt, content: content || excerpt, hashtag: (hashtag.startsWith("#") ? hashtag : "#"+hashtag).replace(/\s+/g,"") });
+          }} disabled={uploading || imageLoading} className="oswald" style={{ background: RED, color: WHITE, border: "none", borderRadius: 4, padding: "11px", fontSize: 13, fontWeight: 700, textTransform: "uppercase", cursor: (uploading || imageLoading) ? "not-allowed" : "pointer", opacity: (uploading || imageLoading) ? 0.6 : 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+            {uploading ? <><Loader2 size={14} style={{ animation: "spin 1s linear infinite" }} /> Enregistrement…</> : "Enregistrer les modifications"}
           </button>
         </div>
       </div>
@@ -1368,9 +1436,6 @@ function EmptyState({ onGoRedaction }) {
     </div>
   );
 }
-
-const SB_URL = "https://uiybgzxmlntxkxcqyzgh.supabase.co";
-const SB_KEY = import.meta.env.VITE_SB_SERVICE_KEY || "";
 
 function Redaction({ onPublish, saving, articles, onDelete, pending, onApprove, onReject, onEdit }) {
   const today = new Date().toISOString().slice(0, 10);
