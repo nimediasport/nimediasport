@@ -981,6 +981,7 @@ function PostModal({ article, onClose, eng, liked, onLike, onComment, isAdmin, o
 
   const generateInstagramCard = async () => {
     setIgLoading(true);
+    try {
     const W = 1080, H = 1350;
     const canvas = document.createElement("canvas");
     canvas.width = W; canvas.height = H;
@@ -1004,7 +1005,10 @@ function PostModal({ article, onClose, eng, liked, onLike, onComment, isAdmin, o
           ctx.drawImage(img, (W-dw)/2, (H-dh)/2, dw, dh);
           res();
         };
-        img.onerror = res; img.src = article.image;
+        img.crossOrigin = "anonymous";
+        img.onerror = res;
+        const imgSrc = article.image.startsWith("data:") ? article.image : article.image + (article.image.includes("?") ? "&" : "?") + "_cb=" + Date.now();
+        img.src = imgSrc;
       });
     }
 
@@ -1042,6 +1046,7 @@ function PostModal({ article, onClose, eng, liked, onLike, onComment, isAdmin, o
         ctx.drawImage(logo, cx-sz/2, cy-sz/2, sz, sz);
         ctx.restore(); res();
       };
+      logo.crossOrigin = "anonymous";
       logo.onerror = res; logo.src = LOGO_SRC;
     });
 
@@ -1084,7 +1089,9 @@ function PostModal({ article, onClose, eng, liked, onLike, onComment, isAdmin, o
     ctx.fillText("À LIRE SUR NIMEDIASPORT.NET", 54, H - 46);
 
     const url = canvas.toDataURL("image/png");
-    setIgUrl(url); setIgLoading(false); setShowIG(true);
+    setIgUrl(url); setShowIG(true);
+    } catch(e) { console.error("Instagram card error:", e); }
+    finally { setIgLoading(false); }
   };
 
   const handleLike = () => {
