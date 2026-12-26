@@ -40,6 +40,11 @@ const PRONOS_KEY   = "crocoprono-pronostics";
 
 const DEFAULT_HASHTAG = "#SportNimois";
 
+/** Supprime les balises HTML d'une chaîne pour affichage en texte brut */
+function stripHtml(str = "") {
+  return str.replace(/<[^>]*>/g, " ").replace(/\s{2,}/g, " ").trim();
+}
+
 // ── Supabase ─────────────────────────────────────────────────────────────────
 const SB_URL = "https://uiybgzxmlntxkxcqyzgh.supabase.co";
 const SB_KEY = import.meta.env.VITE_SB_SERVICE_KEY || "";
@@ -232,7 +237,7 @@ export default function App() {
               slug: a.slug || "",
               image: a.cover_url || "",
               title: a.title || "",
-              excerpt: a.excerpt || "",
+              excerpt: stripHtml(a.excerpt || ""),
               content: a.content || a.excerpt || "",
               author: a.author || "Rédaction NM",
               hashtag: articleToHashtag(a),
